@@ -293,3 +293,13 @@ fn test_inline_rendering_w_custom_delimiter() {
 
 #[cfg(not(feature = "duktape"))]
 mod not_duktape;
+
+#[test]
+fn test_tilde_not_strikethrough() {
+    // KaTeX emits a literal `~` for `\tilde`; two of them in one paragraph would become
+    // `<del>` under mdBook's strikethrough extension (issue #123).
+    let raw_content = r"$\tilde{M}$ and $\tilde{N}$";
+    let (_, rendered) = test_render(raw_content);
+    assert!(!rendered.contains('~'), "{rendered}");
+    assert!(rendered.contains("&#126;"), "{rendered}");
+}

@@ -17,7 +17,8 @@ pub fn render(item: &str, opts: Opts, extra_opts: ExtraOpts, display: bool) -> S
     // try to render equation
     match katex::render_with_opts(item, opts) {
         Ok(rendered) => {
-            let rendered = rendered.replace('\n', " ");
+            // `~` would be parsed as strikethrough by mdBook's markdown engine (#123).
+            let rendered = rendered.replace('\n', " ").replace('~', "&#126;");
             if extra_opts.include_src {
                 // Wrap around with `data.katex-src` tag.
                 rendered_content.push_str(r#"<data class="katex-src" value=""#);
